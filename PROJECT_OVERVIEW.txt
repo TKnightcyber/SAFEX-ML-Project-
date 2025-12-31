@@ -1,0 +1,78 @@
+SafeX Security — Project Overview
+
+Summary
+- End-to-end security monitoring built on Ultralytics YOLOv11.
+- Real-time webcam detection + modern web dashboard (FastAPI + Jinja).
+- Alert pipeline captures snapshots and JSON logs for auditing.
+
+Core Features
+- Real-time detection: YOLOv11 model with configurable confidence (default 0.25).
+- Live dashboard: MJPEG video stream rendered in a Tailwind-styled UI.
+- Alerts: Cooldown protected; saves images to static/alerts and logs to logs/alerts.jsonl.
+- CLI workflows: Train, Predict, Evaluate, and Export from unified commands.
+- CPU-first: Defaults to CPU; GPU usage via --device 0 when available.
+
+Uniqueness
+- Security-first UX focused on actionable signals (e.g., masked individuals, weapons).
+- Automatic evidence capture with timestamped snapshot and structured JSON logs.
+- Zero-to-dashboard: Start server to get live video + alerts without extra wiring.
+- Integration-friendly APIs: /video_feed (MJPEG) and /api/alerts (JSON) endpoints.
+
+Architecture
+- server.py: FastAPI app serving the dashboard at '/', video stream at '/video_feed', and alerts at '/api/alerts'.
+  - Starts a background thread that runs inference via predict.run_inference_loop().
+- predict.py: Webcam inference loop using YOLOv11; updates a shared GlobalState frame and triggers alerts.
+  - Model path preference: runs/crime/exp12/weights/best.pt; fallback to yolo11m.pt.
+  - Classes: alerts on 'masked_man', 'weapon', and 'criminal' (if present in model names).
+- src/alerts.py: AlertManager saves snapshots (static/alerts/*.jpg), appends JSON lines to logs/alerts.jsonl, and exposes recent alerts.
+- main.py: CLI for train/predict/val/export using dataclass configs in src/config.py.
+- src/config.py: Dataclasses (TrainingConfig, PredictConfig, ValConfig) and helpers; standardizes Ultralytics args.
+
+API Surface
+- GET /            → Dashboard HTML (templates/index.html)
+- GET /video_feed  → MJPEG stream of current frames
+- GET /api/alerts  → List of recent alerts (JSON objects)
+
+Dataset
+- Location: data/crime.v10i.yolov11 with YOLO layout (train/valid/test → images/labels).
+- Config: data/dataset.yaml references the dataset; crime_dataset_meta.json holds split/class metadata.
+- Imported via Roboflow (CC BY 4.0). Adjust data paths if moved.
+
+Setup
+- Create/activate venv and install dependencies:
+  - .\.venv\Scripts\Activate.ps1
+  - pip install -r requirements.txt
+- Dependencies include: fastapi, uvicorn, jinja2, opencv-python, ultralytics.
+
+Usage
+- Train (optional):
+  - python main.py train --model yolo11m.pt --data data\dataset.yaml --epochs 50 --imgsz 640 --batch 16
+- Predict (CLI):
+  - python main.py predict --model runs\crime\exp12\weights\best.pt --source data\crime.v10i.yolov11\test\images
+- Evaluate:
+  - python main.py val --model runs\crime\exp12\weights\best.pt --data data\dataset.yaml --split val
+- Export:
+  - python main.py export --model runs\crime\exp12\weights\best.pt --format onnx
+- Run Dashboard:
+  - python server.py
+  - Visit http://localhost:8001 to view live feed and alerts.
+
+Configuration Notes
+- Confidence threshold: lower values increase sensitivity but may add false positives.
+- Device: pass --device 0 to use CUDA GPU (if available), otherwise CPU.
+- Training parameters: epochs/imgsz/batch/workers/patience/lr0/lrf configurable via main.py train.
+- Alert cooldown: short per-class cooldown avoids spamming repeated detections.
+
+Deployment Tips
+- Use uvicorn behind a reverse proxy (e.g., Nginx) for production.
+- Consider exporting to ONNX via 'main.py export' for edge devices.
+- Persist logs/ and static/alerts/ to durable storage for auditing.
+
+Limitations
+- Model checkpoint must include the desired classes; alerts depend on the trained label names.
+- Webcam source is hardcoded to index 0 in predict.py; change if needed.
+- Alerts polling in the dashboard is naive (2s interval); tune for your environment.
+
+License & Attribution
+- Dataset imported from Roboflow with CC BY 4.0 license; ensure compliance when distributing artifacts.
+- Refer to Ultralytics documentation for advanced training/inference options: https://docs.ultralytics.com

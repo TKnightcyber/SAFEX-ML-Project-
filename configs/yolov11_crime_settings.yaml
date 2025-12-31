@@ -1,0 +1,27 @@
+# Training overrides tailored for the crime.v10i.yolov11 dataset.
+# Pass with: python train.py --model yolov11m.pt --data data/dataset.yaml --project runs/crime --name exp1 --epochs 75 --batch 32 
+# and append: --cfg configs/yolov11_crime_settings.yaml (Ultralytics argument)
+
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+box: 7.5
+cls: 0.5
+cls_pw: 1.0
+fl_gamma: 0.0
+label_smoothing: 0.0
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+mosaic: 0.7
+mixup: 0.0
+copy_paste: 0.0
+paste_in: 0.05
+perspective: 0.0
+shear: 0.0
+flipud: 0.0
+fliplr: 0.5

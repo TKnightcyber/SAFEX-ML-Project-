@@ -1,0 +1,4 @@
+train: ./train
+val: ./val
+nc: 6
+names: ['masked_man', 'weapon', 'people','tarun','vishwas','adtiya']

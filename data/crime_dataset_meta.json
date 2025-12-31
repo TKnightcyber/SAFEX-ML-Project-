@@ -1,0 +1,31 @@
+{
+  "name": "crime.v10i.yolov11",
+  "path": "data/crime.v10i.yolov11",
+  "classes": [
+    "criminal",
+    "person",
+    "weapon"
+  ],
+  "num_classes": 3,
+  "splits": {
+    "train": {
+      "images": 8949,
+      "labels": 8949
+    },
+    "valid": {
+      "images": 436,
+      "labels": 436
+    },
+    "test": {
+      "images": 376,
+      "labels": 376
+    }
+  },
+  "source": {
+    "url": "https://universe.roboflow.com/bahria-university-g0y7w/crime-dp3x3/dataset/10",
+    "license": "CC BY 4.0",
+    "workspace": "bahria-university-g0y7w",
+    "project": "crime-dp3x3",
+    "version": 10
+  }
+}
